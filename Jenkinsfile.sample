@@ -1,0 +1,23 @@
+// Thin Jenkinsfile — keep this in each project repo.
+// 'dfos-devsecops' must match the Global Pipeline Library name in Jenkins.
+@Library('dfos-devsecops') _
+
+dfosDevSecOps(
+    git: [
+        url:    'https://github.com/nrvdesignxdfos/qa-server.git',
+        branch: 'main',
+        credId: 'dfos'
+    ],
+    sbomName:          'dfos-qa-server',
+    qaBaseUrl:         'https://qa.dfos.co/app',
+    authorizedTargets: ['https://qa.dfos.co/app'],
+    sonar: [
+        enabled:      true,
+        hostUrl:      'http://103.25.175.146',       // move to an internal DNS name ideally
+        dashboardUrl: 'http://103.25.175.146/dashboard?id=Dfos'
+    ],
+    email: [ to: 'amit.kumar@designx.in' ],
+    // Opt-ins (all default to the safe choice):
+    // report:   [ publishToWebRoot: true, webRootDir: '/var/www/html/devsecops-reports' ],
+    // security: [ allowInsecureTls: true ]   // only if QA uses a self-signed cert
+)

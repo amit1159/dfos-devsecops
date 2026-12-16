@@ -1,0 +1,25 @@
+# Container image with every scanner pre-installed, so pipelines do not depend
+# on tools being hand-installed on the Jenkins agent ("works on my machine" fix).
+# Build:  docker build -f Dockerfile.agent -t dfos/devsecops-agent:1.0 .
+# Use in Jenkinsfile:  agent { docker { image 'dfos/devsecops-agent:1.0' } }
+FROM eclipse-temurin:17-jdk-jammy
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl ca-certificates git python3 python3-pip iproute2 unzip gnupg \
+    && rm -rf /var/lib/apt/lists/*
+
+# Trivy
+RUN curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+      | sh -s -- -b /usr/local/bin
+# Syft
+RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh \
+      | sh -s -- -b /usr/local/bin
+# Gitleaks + Semgrep
+RUN pip3 install --no-cache-dir semgrep \
+    && curl -sSfL https://github.com/gitleaks/gitleaks/releases/latest/download/gitleaks_8.18.4_linux_x64.tar.gz \
+      | tar -xz -C /usr/local/bin gitleaks
+
+# NOTE: OWASP ZAP is large; mount it or extend this image with /opt/zaproxy.
+# Override tool paths in the Jenkinsfile config to match this image:
+#   tools: [trivyBin:'/usr/local/bin/trivy', syftBin:'/usr/local/bin/syft']

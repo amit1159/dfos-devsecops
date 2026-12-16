@@ -1,0 +1,16 @@
+// Minimal Gradle setup to unit-test the shared library with JenkinsPipelineUnit.
+// Usage:  ./gradlew test
+plugins { id 'groovy' }
+repositories { mavenCentral() }
+dependencies {
+    testImplementation 'com.lesfurets:jenkins-pipeline-unit:1.21'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.codehaus.groovy:groovy-all:3.0.21'
+}
+sourceSets {
+    test {
+        groovy { srcDirs = ['test/groovy'] }
+        resources { srcDirs = ['.'] }   // so loadScript('vars/..') resolves
+    }
+}
+test { useJUnit(); testLogging { events 'passed', 'failed', 'skipped' } }
