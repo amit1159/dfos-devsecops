@@ -13,6 +13,9 @@ def call() {
             set -eu
             set +x   # keep cookies / session token out of the Jenkins log
 
+            # FIX: Jenkins drops env vars with empty values, so default to "" (TLS verify stays ON)
+            CURL_INSECURE="${CURL_INSECURE:-}"
+
             LOGIN_PARSER="$WORKSPACE/login_parser.py"
             AUTH_DIR="$(mktemp -d)"; trap 'rm -rf "$AUTH_DIR"' EXIT
 
